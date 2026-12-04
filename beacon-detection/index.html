@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f2">
+  <meta name="description" content="Measured false-alarm and detection rates for an ambient backscatter beacon receiver under fading and noise-power mismatch, with paper, slides, data and reproducible code.">
+  <link rel="canonical" href="https://jdurkin2000.github.io/beacon-detection/">
+  <title>Beacon detection research | James Durkin</title>
+  <link rel="stylesheet" href="study.css">
+</head>
+<body>
+  <a href="#main" class="skip">Skip to research</a>
+  <header><div class="wrap navrow">
+    <a class="wordmark" href="https://jdurkin2000.github.io/">James Durkin<span>.</span></a>
+    <nav aria-label="Project navigation"><a href="https://jdurkin2000.github.io/">Portfolio</a><a href="#results">Results</a><a href="#materials">Materials</a></nav>
+  </div></header>
+  <main id="main">
+    <div class="wrap hero">
+      <div>
+        <p class="kicker">EE 6760 &nbsp; / &nbsp; Wireless Communication</p>
+        <h1>False alarms in ambient backscatter detection</h1>
+        <p class="lead">How reliably can a receiver recognize a zero-energy tag when the background noise changes?</p>
+        <p class="byline">Jimmy Durkin <span>·</span> Kennesaw State University <span>·</span> Fall 2026</p>
+        <div class="actions"><a class="primary" href="downloads/EE6760_Final_Paper.pdf">Read the paper <span aria-hidden="true">↗</span></a><a href="#results">Explore the results <span aria-hidden="true">↓</span></a></div>
+      </div>
+      <figure class="callout">
+        <figcaption><strong>False alarms after a +3 dB noise shift</strong><span>Rayleigh fading · 0 dB nominal reflected SNR</span></figcaption>
+        <div class="barline"><span>Fixed nominal</span><b>11.184%</b></div>
+        <div class="track"><i style="--value:93.2%"></i></div>
+        <div class="barline"><span>Local predictive t</span><b>1.182%</b></div>
+        <div class="track teal"><i style="--value:9.85%"></i></div>
+        <div class="axis"><span>0%</span><span>6%</span><span>12%</span></div>
+        <p class="chartnote">The tick on each bar marks the 1% target. Each estimate uses 100,000 tag-absent windows.</p>
+      </figure>
+    </div>
+    <section class="studyband" aria-labelledby="approach"><div class="wrap twocol">
+      <div><p class="kicker">Controlled simulation</p><h2 id="approach">One receiver, four threshold rules</h2></div>
+      <div><p>A known 21-bit beacon switches the strength of a reflected pilot. Two magnitude correlators turn each aligned observation into a score. All four threshold rules see the same score. The two local rules also share a fresh set of tag-free reference windows.</p>
+      <p>Across 12 core conditions, predictive t kept false-alarm estimates between <strong>1.094% and 1.197%</strong>. Only two complete 95% intervals fit the practical 0.8–1.2% band. Every interval lay above the nominal 1% target.</p></div>
+    </div></section>
+    <section class="wrap result" id="results" aria-labelledby="operating"><p class="kicker">Core experiment</p>
+      <h2 id="operating">Compare the operating points</h2>
+      <p>Select a channel and noise condition to see how many real beacons each rule detected and how often noise crossed its threshold.</p>
+      <form class="selectors" aria-label="Operating conditions">
+        <label>Fading<select id="fading"><option value="rayleigh">Rayleigh</option><option value="rician_6db">Rician, K = 6 dB</option></select></label>
+        <label>Nominal reflected SNR<select id="snr"><option value="0">0 dB</option><option value="10">10 dB</option></select></label>
+        <label>Noise-power offset<select id="offset"><option value="-3">−3 dB</option><option value="0">0 dB</option><option value="3" selected>+3 dB</option></select></label>
+      </form>
+      <div class="tablebox"><table><caption id="condition" aria-live="polite">Rayleigh · nominal reflected SNR 0 dB · noise offset +3 dB</caption>
+        <thead><tr><th scope="col">Threshold policy</th><th scope="col">False alarms</th><th scope="col">Detections</th></tr></thead>
+        <tbody id="rows"><tr><th scope="row">Fixed nominal</th><td>11.184% <small>[10.990–11.381]%</small></td><td>63.06% <small>[62.39–63.73]%</small></td></tr>
+<tr><th scope="row">Local Gaussian</th><td>1.549% <small>[1.474–1.627]%</small></td><td>50.74% <small>[50.05–51.44]%</small></td></tr>
+<tr><th scope="row">Local predictive t</th><td>1.182% <small>[1.117–1.251]%</small></td><td>49.34% <small>[48.65–50.03]%</small></td></tr>
+<tr><th scope="row">Known-noise Gaussian</th><td>1.174% <small>[1.109–1.243]%</small></td><td>50.36% <small>[49.67–51.05]%</small></td></tr></tbody></table></div>
+      <p class="small">Rates include pointwise 95% Wilson intervals. Each condition has 100,000 tag-absent and 20,000 tag-present trials with 32 reference windows. The downloadable CSV contains all counts. <a href="downloads/core_metrics.csv">Download core data</a></p>
+      <noscript><p>All twelve conditions are available in the paper appendix and the core data download.</p></noscript>
+    </section>
+    <section class="wrap more" aria-labelledby="sensitivity"><div class="twocol">
+      <div><p class="kicker">Reference sensitivity</p><h2 id="sensitivity">Why more references help</h2>
+      <p>Increasing the reference count from 16 to 64 reduced the local Gaussian rule’s excess false alarms. Even at 64, every measured rate exceeded 1.2%. The finite-length score still has a heavier upper tail than the Gaussian approximation predicts in the strong-path experiments.</p></div>
+      <figure><img src="figures/reference_count.png" loading="lazy" width="1200" height="610" alt="At 16 references local Gaussian false-alarm rates range from 1.828 to 2.004 percent. At 64 they range from 1.264 to 1.374 percent. Predictive t remains near the practical band."><figcaption>Dots are six scenario estimates at each reference count. Vertical spans show their range.</figcaption></figure></div>
+    </section>
+    <section class="materialband" id="materials" aria-labelledby="download-title"><div class="wrap">
+      <p class="kicker">Project materials</p><h2 id="download-title">Read, present, reproduce</h2>
+      <div class="files">
+        <a href="downloads/EE6760_Final_Paper.pdf"><strong>Final paper</strong><span>Eight-page IEEE paper with operating-point tables</span><b>PDF ↗</b></a>
+        <a href="downloads/EE6760_Presentation.pptx"><strong>Annotated presentation</strong><span>Editable slides with narration cues and speaker notes</span><b>PPTX ↓</b></a>
+        <a href="downloads/EE6760_Presentation.pdf"><strong>Presentation PDF</strong><span>View the eight main slides and two backup slides</span><b>PDF ↗</b></a>
+        <a href="downloads/EE6760_Reproducibility.zip"><strong>Reproducibility package</strong><span>Source, tests, configurations, results, editable diagram and run instructions</span><b>ZIP ↓</b></a>
+      </div><p class="disclosure">Jimmy Durkin defined the research scope and question. Codex and OpenCode assisted with implementation, tests and reporting. The paper and supporting package describe the contributions and model limitations.</p>
+    </div></section>
+  </main>
+  <footer class="wrap"><a href="https://jdurkin2000.github.io/">← James Durkin’s portfolio</a><a href="#main">Back to top ↑</a></footer>
+  <script src="study-data.js"></script><script src="study.js"></script>
+</body></html>
